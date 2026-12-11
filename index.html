@@ -1,0 +1,125 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galaxy Love</title>
+  <meta name="description" content="Galaksi 3D interaktif dengan Three.js: partikel spiral, foto romantis, planet bercincin teks, dan musik latar." />
+  <meta property="og:title" content="Galaxy Love" />
+  <meta property="og:description" content="Galaksi 3D interaktif penuh cinta. Klik planet untuk memulai!" />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Import map: memetakan nama modul "three" ke file di CDN (tanpa build tool). -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.152.2/build/three.module.js",
+        "three/addons/controls/OrbitControls.js": "https://unpkg.com/three@0.152.2/examples/jsm/controls/OrbitControls.js"
+      }
+    }
+  </script>
+
+  <style>
+    /* Pemutar YouTube disembunyikan; hanya suaranya yang dipakai. */
+    #player { display: none; }
+
+    #musicButton {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 12px 20px;
+      background-color: #ffffff10;
+      color: white;
+      border: 1px solid white;
+      border-radius: 8px;
+      cursor: pointer;
+      z-index: 9999;
+      font-weight: bold;
+      backdrop-filter: blur(5px);
+    }
+    #musicButton:hover { background-color: #ffffff30; }
+
+    #credit {
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      font: bold 18px Arial, sans-serif;
+      color: white;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 6px 12px;
+      border-radius: 8px;
+      z-index: 9999;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="container"></div>
+
+  <div id="landscape-warning">
+    <div class="warning-content">
+      <div class="rotate-icon"></div>
+      <h1>Hai Cantik</h1>
+      <h1>Putar Layarmu</h1>
+      <div class="stars-bg"></div>
+    </div>
+  </div>
+
+  <div id="dark-overlay"></div>
+  <div id="info"></div>
+
+  <!-- Ganti nama di bawah ini dengan namamu. -->
+  <div id="credit">Created by Ferdiyanto</div>
+
+  <button id="musicButton" disabled>Memuat musik...</button>
+  <div id="player"></div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    // ----- Pengaturan musik (YouTube) -----
+    const VIDEO_ID = 'd4OMqGKBl6E'; // ID video dari URL YouTube
+    const START_TIME = 227;         // detik mulai
+    const END_TIME = 261;           // detik selesai (lalu diulang dari START_TIME)
+
+    let player;
+    const musicButton = document.getElementById('musicButton');
+
+    // Dipanggil otomatis oleh YouTube IFrame API saat siap.
+    window.onYouTubeIframeAPIReady = function () {
+      player = new YT.Player('player', {
+        height: '0',
+        width: '0',
+        videoId: VIDEO_ID,
+        playerVars: {
+          autoplay: 0,
+          start: START_TIME,
+          end: END_TIME,
+          controls: 0,
+        },
+        events: {
+          onReady: () => {
+            musicButton.disabled = false;
+            musicButton.innerText = 'Mainkan Musik 🎵';
+          },
+          onStateChange: (event) => {
+            // Ulangi potongan lagu yang sama saat selesai.
+            if (event.data === YT.PlayerState.ENDED) {
+              player.seekTo(START_TIME);
+              player.playVideo();
+            }
+          },
+        },
+      });
+    };
+
+    musicButton.addEventListener('click', () => {
+      if (!player) return;
+      player.playVideo();
+      musicButton.style.display = 'none';
+    });
+  </script>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
